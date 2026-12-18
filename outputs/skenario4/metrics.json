@@ -1,0 +1,24 @@
+{
+  "skenario": "Skenario 4 - RUS + LSTM",
+  "jumlah_fitur": 57,
+  "epochs_dijalankan": 29,
+  "threshold": 0.85,
+  "metrik": {
+    "threshold": 0.85,
+    "accuracy": 0.9100509832483612,
+    "precision": 0.601081081081081,
+    "recall": 0.5991379310344828,
+    "f1_score": 0.6001079330814895,
+    "auc": 0.9424439242417098
+  },
+  "metrik_threshold_0_5": {
+    "threshold": 0.5,
+    "accuracy": 0.8390386016023307,
+    "precision": 0.40726933830382106,
+    "recall": 0.9418103448275862,
+    "f1_score": 0.5686402081977879,
+    "auc": 0.9424439242417098
+  },
+  "waktu_training_detik": 23.835,
+  "waktu_testing_detik": 4.1171
+}

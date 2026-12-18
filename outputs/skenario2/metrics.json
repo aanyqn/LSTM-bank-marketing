@@ -1,0 +1,24 @@
+{
+  "skenario": "Skenario 2 - Chi-square + LSTM",
+  "jumlah_fitur": 20,
+  "epochs_dijalankan": 39,
+  "threshold": 0.53,
+  "metrik": {
+    "threshold": 0.53,
+    "accuracy": 0.9163631949502307,
+    "precision": 0.6918138041733547,
+    "recall": 0.4644396551724138,
+    "f1_score": 0.5557704706640877,
+    "auc": 0.9478098907967358
+  },
+  "metrik_threshold_0_5": {
+    "threshold": 0.5,
+    "accuracy": 0.9181840252488468,
+    "precision": 0.6814285714285714,
+    "recall": 0.5140086206896551,
+    "f1_score": 0.585995085995086,
+    "auc": 0.9478098907967358
+  },
+  "waktu_training_detik": 54.499,
+  "waktu_testing_detik": 3.1002
+}

@@ -1,0 +1,24 @@
+{
+  "skenario": "Skenario 1 - Baseline",
+  "jumlah_fitur": 57,
+  "epochs_dijalankan": 31,
+  "threshold": 0.51,
+  "metrik": {
+    "threshold": 0.51,
+    "accuracy": 0.9178198591891236,
+    "precision": 0.69826224328594,
+    "recall": 0.47629310344827586,
+    "f1_score": 0.5663036515054453,
+    "auc": 0.9477227699419785
+  },
+  "metrik_threshold_0_5": {
+    "threshold": 0.5,
+    "accuracy": 0.9174556931294003,
+    "precision": 0.6867469879518072,
+    "recall": 0.49137931034482757,
+    "f1_score": 0.5728643216080402,
+    "auc": 0.9477227699419785
+  },
+  "waktu_training_detik": 64.339,
+  "waktu_testing_detik": 3.3685
+}
