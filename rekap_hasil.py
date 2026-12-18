@@ -4,8 +4,9 @@ Membaca metrics.json dari 6 skenario lalu membuat tabel perbandingan.
 Jalankan setelah semua skenario selesai: python rekap_hasil.py
 """
 
-import os
 import json
+import os
+
 import pandas as pd
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
@@ -20,19 +21,21 @@ for folder in FOLDER:
     with open(path) as f:
         h = json.load(f)
     m = h["metrik"]
-    baris.append({
-        "Skenario": h["skenario"],
-        "Fitur": h["jumlah_fitur"],
-        "Epoch": h["epochs_dijalankan"],
-        "Threshold": h["threshold"],
-        "Accuracy": round(m["accuracy"], 4),
-        "Precision": round(m["precision"], 4),
-        "Recall": round(m["recall"], 4),
-        "F1-Score": round(m["f1_score"], 4),
-        "AUC": round(m["auc"], 4),
-        "Train (s)": h["waktu_training_detik"],
-        "Test (s)": h["waktu_testing_detik"],
-    })
+    baris.append(
+        {
+            "Skenario": h["skenario"],
+            "Fitur": h["jumlah_fitur"],
+            "Epoch": h["epochs_dijalankan"],
+            "Threshold": h["threshold"],
+            "Accuracy": round(m["accuracy"], 4),
+            "Precision": round(m["precision"], 4),
+            "Recall": round(m["recall"], 4),
+            "F1-Score": round(m["f1_score"], 4),
+            "AUC": round(m["auc"], 4),
+            "Train (s)": h["waktu_training_detik"],
+            "Test (s)": h["waktu_testing_detik"],
+        }
+    )
 
 tabel = pd.DataFrame(baris)
 print(tabel.to_string(index=False))

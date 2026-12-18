@@ -5,11 +5,18 @@ Jalankan: python skenario5_chisquare_smote.py
 """
 
 import os
+
 import numpy as np
-from sklearn.feature_selection import SelectKBest, chi2
+from common import (
+    OUTPUT_DIR,
+    SEED,
+    load_data,
+    set_seed,
+    split_and_scale,
+    train_and_evaluate,
+)
 from imblearn.over_sampling import SMOTE
-from common import (set_seed, load_data, split_and_scale,
-                    train_and_evaluate, OUTPUT_DIR, SEED)
+from sklearn.feature_selection import SelectKBest, chi2
 
 set_seed()
 
@@ -21,7 +28,7 @@ X_fit, X_val, X_test, y_fit, y_val, y_test, scaler = split_and_scale(X, y)
 
 # 3. Seleksi fitur Chi-square: ambil 20 fitur terbaik
 selector = SelectKBest(score_func=chi2, k=20)
-X_fit = selector.fit_transform(X_fit, y_fit)   # fit hanya di data latih
+X_fit = selector.fit_transform(X_fit, y_fit)  # fit hanya di data latih
 X_val = selector.transform(X_val)
 X_test = selector.transform(X_test)
 print("\nJumlah fitur setelah Chi-square:", X_fit.shape[1])
@@ -35,8 +42,11 @@ print("Distribusi kelas data latih setelah SMOTE:", np.bincount(y_fit))
 # 5. LSTM + evaluasi
 hasil = train_and_evaluate(
     nama="Skenario 5 - Chi-square + SMOTE + LSTM",
-    X_fit=X_fit, y_fit=y_fit,
-    X_val=X_val, y_val=y_val,
-    X_test=X_test, y_test=y_test,
+    X_fit=X_fit,
+    y_fit=y_fit,
+    X_val=X_val,
+    y_val=y_val,
+    X_test=X_test,
+    y_test=y_test,
     out_dir=os.path.join(OUTPUT_DIR, "skenario5"),
 )

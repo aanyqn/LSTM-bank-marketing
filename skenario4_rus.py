@@ -5,10 +5,17 @@ Jalankan: python skenario4_rus.py
 """
 
 import os
+
 import numpy as np
+from common import (
+    OUTPUT_DIR,
+    SEED,
+    load_data,
+    set_seed,
+    split_and_scale,
+    train_and_evaluate,
+)
 from imblearn.under_sampling import RandomUnderSampler
-from common import (set_seed, load_data, split_and_scale,
-                    train_and_evaluate, OUTPUT_DIR, SEED)
 
 set_seed()
 
@@ -28,8 +35,11 @@ print("Distribusi kelas data latih setelah RUS:", np.bincount(y_fit))
 # 4. LSTM + evaluasi
 hasil = train_and_evaluate(
     nama="Skenario 4 - RUS + LSTM",
-    X_fit=X_fit, y_fit=y_fit,
-    X_val=X_val, y_val=y_val,
-    X_test=X_test, y_test=y_test,
+    X_fit=X_fit,
+    y_fit=y_fit,
+    X_val=X_val,
+    y_val=y_val,
+    X_test=X_test,
+    y_test=y_test,
     out_dir=os.path.join(OUTPUT_DIR, "skenario4"),
 )

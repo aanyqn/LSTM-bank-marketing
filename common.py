@@ -11,27 +11,34 @@ Isi file:
 - train_and_evaluate() : training, testing, hitung metrik, simpan hasil
 """
 
-import os
 import json
-import time
+import os
 import random
+import time
+
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
+
 matplotlib.use("Agg")  # backend tanpa GUI supaya bisa jalan dari terminal
 import matplotlib.pyplot as plt
-
+import tensorflow as tf
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+    roc_curve,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
-from sklearn.metrics import (accuracy_score, precision_score, recall_score,
-                             f1_score, roc_auc_score, roc_curve,
-                             confusion_matrix, classification_report)
-
-import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Input, LSTM, Dropout, Dense
-from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.callbacks import EarlyStopping
+from tensorflow.keras.layers import LSTM, Dense, Dropout, Input
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.optimizers import Adam
 
 # ---------- Konfigurasi global ----------
 SEED = 42
@@ -111,11 +118,13 @@ def split_and_scale(X, y, test_size=0.2, val_size=0.1):
 
     # Split utama 80:20
     X_tr, X_te, y_tr, y_te = train_test_split(
-        X, y, test_size=test_size, random_state=SEED, stratify=y)
+        X, y, test_size=test_size, random_state=SEED, stratify=y
+    )
 
     # Sisihkan 10% dari data training untuk validasi pemilihan threshold
     X_fit, X_val, y_fit, y_val = train_test_split(
-        X_tr, y_tr, test_size=val_size, random_state=SEED, stratify=y_tr)
+        X_tr, y_tr, test_size=val_size, random_state=SEED, stratify=y_tr
+    )
 
     # MinMaxScaler: fit hanya di data latih
     scaler = MinMaxScaler()
@@ -127,8 +136,15 @@ def split_and_scale(X, y, test_size=0.2, val_size=0.1):
     print(f"Ukuran data validasi    : {X_val.shape}")
     print(f"Ukuran data test        : {X_test.shape}")
 
-    return (X_fit.astype("float32"), X_val.astype("float32"),
-            X_test.astype("float32"), y_fit, y_val, y_te, scaler)
+    return (
+        X_fit.astype("float32"),
+        X_val.astype("float32"),
+        X_test.astype("float32"),
+        y_fit,
+        y_val,
+        y_te,
+        scaler,
+    )
 
 
 # ============================================================
@@ -145,18 +161,22 @@ def build_lstm_model(n_fitur, lstm1=64, lstm2=32, dropout=0.2, lr=0.001):
     model stuck menebak "no" semua (AUC ~0.67). Dengan (1, n_fitur) model
     belajar dengan baik (AUC ~0.88) dan training jauh lebih cepat.
     """
-    model = Sequential([
-        Input(shape=(1, n_fitur)),
-        LSTM(lstm1, return_sequences=True),
-        Dropout(dropout),
-        LSTM(lstm2),
-        Dropout(dropout),
-        Dense(16, activation="relu"),
-        Dense(1, activation="sigmoid"),  # output probabilitas kelas 1 (yes)
-    ])
-    model.compile(optimizer=Adam(learning_rate=lr),
-                  loss="binary_crossentropy",
-                  metrics=["accuracy"])
+    model = Sequential(
+        [
+            Input(shape=(1, n_fitur)),
+            LSTM(lstm1, return_sequences=True),
+            Dropout(dropout),
+            LSTM(lstm2),
+            Dropout(dropout),
+            Dense(16, activation="relu"),
+            Dense(1, activation="sigmoid"),  # output probabilitas kelas 1 (yes)
+        ]
+    )
+    model.compile(
+        optimizer=Adam(learning_rate=lr),
+        loss="binary_crossentropy",
+        metrics=["accuracy"],
+    )
     return model
 
 
@@ -176,7 +196,9 @@ def pilih_threshold(y_true, prob):
         pred = (prob >= t).astype(int)
         acc = accuracy_score(y_true, pred)
         f1 = f1_score(y_true, pred, zero_division=0)
-        if acc > terbaik_acc + 1e-12 or (abs(acc - terbaik_acc) <= 1e-12 and f1 > terbaik_f1):
+        if acc > terbaik_acc + 1e-12 or (
+            abs(acc - terbaik_acc) <= 1e-12 and f1 > terbaik_f1
+        ):
             terbaik_t, terbaik_acc, terbaik_f1 = round(float(t), 2), acc, f1
 
     return terbaik_t
@@ -240,8 +262,18 @@ def simpan_plot_history(history, judul, path):
 # ============================================================
 # 5. TRAINING + TESTING + EVALUASI
 # ============================================================
-def train_and_evaluate(nama, X_fit, y_fit, X_val, y_val, X_test, y_test,
-                       out_dir, epoch_maks=50, batch_size=256):
+def train_and_evaluate(
+    nama,
+    X_fit,
+    y_fit,
+    X_val,
+    y_val,
+    X_test,
+    y_test,
+    out_dir,
+    epoch_maks=50,
+    batch_size=256,
+):
     """
     Melatih LSTM dan mengevaluasi di data test.
 
@@ -265,19 +297,22 @@ def train_and_evaluate(nama, X_fit, y_fit, X_val, y_val, X_test, y_test,
 
     # Pisahkan 10% data latih untuk validasi EarlyStopping
     X_tr, X_es, y_tr, y_es = train_test_split(
-        X_fit_3d, y_fit, test_size=0.1, random_state=SEED, stratify=y_fit)
+        X_fit_3d, y_fit, test_size=0.1, random_state=SEED, stratify=y_fit
+    )
 
     model = build_lstm_model(n_fitur)
 
     # EarlyStopping: berhenti kalau val_loss tidak membaik 5 epoch,
     # lalu kembalikan bobot terbaik
-    early_stop = EarlyStopping(monitor="val_loss", patience=5,
-                               restore_best_weights=True)
+    early_stop = EarlyStopping(
+        monitor="val_loss", patience=5, restore_best_weights=True
+    )
 
     # ---------- TRAINING ----------
     mulai = time.time()
     history = model.fit(
-        X_tr, y_tr,
+        X_tr,
+        y_tr,
         validation_data=(X_es, y_es),
         epochs=epoch_maks,
         batch_size=batch_size,
@@ -318,17 +353,23 @@ def train_and_evaluate(nama, X_fit, y_fit, X_val, y_val, X_test, y_test,
     print(f"Waktu testing       : {waktu_testing:.4f} detik")
     print(f"(Info: akurasi di threshold 0.50 = {metrik_05['accuracy']:.4f})")
     print("\nClassification Report (threshold terpilih):")
-    print(classification_report(y_test, pred_test,
-                                target_names=["no (0)", "yes (1)"],
-                                digits=4, zero_division=0))
+    print(
+        classification_report(
+            y_test,
+            pred_test,
+            target_names=["no (0)", "yes (1)"],
+            digits=4,
+            zero_division=0,
+        )
+    )
     print("Confusion Matrix [[TN FP] [FN TP]]:")
     print(confusion_matrix(y_test, pred_test))
 
     # ---------- SIMPAN HASIL ----------
-    simpan_plot_roc(y_test, prob_test, metrik["auc"], nama,
-                    os.path.join(out_dir, "roc.png"))
-    simpan_plot_history(history, nama,
-                        os.path.join(out_dir, "history.png"))
+    simpan_plot_roc(
+        y_test, prob_test, metrik["auc"], nama, os.path.join(out_dir, "roc.png")
+    )
+    simpan_plot_history(history, nama, os.path.join(out_dir, "history.png"))
     model.save(os.path.join(out_dir, "model.h5"))
 
     hasil = {

@@ -5,8 +5,8 @@ Jalankan: python skenario1_baseline.py
 """
 
 import os
-from common import (set_seed, load_data, split_and_scale,
-                    train_and_evaluate, OUTPUT_DIR)
+
+from common import OUTPUT_DIR, load_data, set_seed, split_and_scale, train_and_evaluate
 
 set_seed()
 
@@ -19,8 +19,11 @@ X_fit, X_val, X_test, y_fit, y_val, y_test, scaler = split_and_scale(X, y)
 # 3. LSTM + evaluasi
 hasil = train_and_evaluate(
     nama="Skenario 1 - Baseline",
-    X_fit=X_fit, y_fit=y_fit,
-    X_val=X_val, y_val=y_val,
-    X_test=X_test, y_test=y_test,
+    X_fit=X_fit,
+    y_fit=y_fit,
+    X_val=X_val,
+    y_val=y_val,
+    X_test=X_test,
+    y_test=y_test,
     out_dir=os.path.join(OUTPUT_DIR, "skenario1"),
 )
